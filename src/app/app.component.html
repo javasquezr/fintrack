@@ -1,0 +1,26 @@
+<mat-toolbar color="primary" *ngIf="isAuthenticated">
+  <mat-icon>account_balance_wallet</mat-icon>
+  <span>FinTrack</span>
+  <span class="spacer"></span>
+  <button mat-button routerLink="/dashboard" routerLinkActive="active">
+    <mat-icon>dashboard</mat-icon>
+    Dashboard
+  </button>
+  <button mat-button routerLink="/transactions" routerLinkActive="active">
+    <mat-icon>list</mat-icon>
+    Transacciones
+  </button>
+  <button mat-button (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    Cerrar Sesión
+  </button>
+</mat-toolbar>
+
+<div class="main-container" *ngIf="isAuthenticated">
+  <div class="content-wrapper">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<router-outlet *ngIf="!isAuthenticated"></router-outlet>
+

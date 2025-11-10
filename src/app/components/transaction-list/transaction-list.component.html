@@ -1,0 +1,82 @@
+<div class="transaction-list-container">
+  <h1 class="page-title">Transacciones</h1>
+
+  <!-- Formulario de transacción -->
+  <app-transaction-form
+    (saved)="applyFilters()"
+    (cancelled)="applyFilters()">
+  </app-transaction-form>
+
+  <div class="filters-section">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Filtrar por tipo</mat-label>
+      <mat-select [(ngModel)]="filterType" (selectionChange)="applyFilters()">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="income">Ingresos</mat-option>
+        <mat-option value="expense">Gastos</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Filtrar por categoría</mat-label>
+      <mat-select [(ngModel)]="filterCategory" (selectionChange)="applyFilters()">
+        <mat-option value="all">Todas</mat-option>
+        <mat-option *ngFor="let category of categories" [value]="category">
+          {{ category }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field search-field">
+      <mat-label>Buscar</mat-label>
+      <input
+        matInput
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        placeholder="Buscar transacciones...">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="transactions-list">
+    <mat-card
+      *ngFor="let transaction of filteredTransactions"
+      class="transaction-card"
+      [class.income]="transaction.type === 'income'"
+      [class.expense]="transaction.type === 'expense'">
+      <mat-card-content>
+        <div class="transaction-header">
+          <div class="transaction-info">
+            <mat-icon [class]="getTransactionClass(transaction.type)">
+              {{ getTransactionIcon(transaction.type) }}
+            </mat-icon>
+            <div class="transaction-details">
+              <h3 class="transaction-description">{{ transaction.description }}</h3>
+              <span class="transaction-category">{{ transaction.category }}</span>
+              <span class="transaction-date">{{ transaction.date | date: 'short' }}</span>
+            </div>
+          </div>
+          <div class="transaction-amount">
+            <span [class]="getTransactionClass(transaction.type)">
+              {{ transaction.type === 'income' ? '+' : '-' }}{{ transaction.amount | currency: 'EUR' }}
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button
+          mat-icon-button
+          color="warn"
+          (click)="deleteTransaction(transaction.id)"
+          matTooltip="Eliminar">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <div *ngIf="filteredTransactions.length === 0" class="empty-state">
+      <mat-icon>inbox</mat-icon>
+      <p>No hay transacciones para mostrar</p>
+    </div>
+  </div>
+</div>
